@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Sync — Gmail CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="/" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Gmail Sync</h4>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="text-center mb-4">
+          <div id="spinner" class="spinner-border text-primary mb-3" style="display:none"></div>
+          <p id="statusMsg" class="mb-2 fs-6">Loading…</p>
+
+          <div class="progress mb-3" style="height:18px; display:none" id="progressWrap">
+            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                 style="width:0%">0%</div>
+          </div>
+
+          <div id="statsBadges"></div>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-center">
+          <button id="startBtn" class="btn btn-primary" onclick="startSync()">
+            <i class="bi bi-play-fill me-1"></i>Start Sync
+          </button>
+          <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-people me-1"></i>View Contacts
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">About Gmail Sync</div>
+      <div class="card-body">
+        <ul class="mb-0 small">
+          <li>Fetches all emails from the <strong>last 10 years</strong> (excludes drafts and spam)</li>
+          <li>Extracts contacts from <em>From</em>, <em>To</em>, and <em>CC</em> headers</li>
+          <li>Tracks email frequency, sent vs received counts, and full email history</li>
+          <li>Only reads email <strong>metadata</strong> — the body of emails is never accessed or stored</li>
+          <li>Skips automated senders (no-reply, mailer-daemon, etc.)</li>
+          <li>Re-running sync is safe — duplicate emails are skipped automatically</li>
+          <li>May take several minutes for large inboxes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let pollTimer = null;
+
+async function startSync() {
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Starting…';
+  const res = await fetch('/sync/start', { method: 'POST' });
+  const data = await res.json();
+  if (data.started || data.message.includes('already running')) {
+    beginPolling();
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Start Sync';
+    alert(data.message);
+  }
+}
+
+function beginPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(fetchStatus, 2000);
+  fetchStatus();
+}
+
+async function fetchStatus() {
+  const res = await fetch('/sync/status');
+  const d = await res.json();
+  render(d);
+}
+
+function render(d) {
+  const spinner     = document.getElementById('spinner');
+  const msg         = document.getElementById('statusMsg');
+  const progressWrap= document.getElementById('progressWrap');
+  const bar         = document.getElementById('progressBar');
+  const badges      = document.getElementById('statsBadges');
+  const btn         = document.getElementById('startBtn');
+
+  msg.textContent = d.message || 'Unknown status';
+
+  if (d.status === 'running' || d.running) {
+    spinner.style.display = 'inline-block';
+    progressWrap.style.display = 'block';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Syncing…';
+    if (d.total > 0) {
+      const pct = Math.min(100, Math.round((d.processed / d.total) * 100));
+      bar.style.width = pct + '%';
+      bar.textContent = pct + '%';
+    }
+  } else if (d.status === 'complete') {
+    spinner.style.display = 'none';
+    progressWrap.style.display = 'block';
+    bar.style.width = '100%';
+    bar.textContent = '100%';
+    bar.classList.remove('progress-bar-animated');
+    bar.classList.add('bg-success');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Sync Again';
+    if (pollTimer) clearInterval(pollTimer);
+  } else if (d.status === 'error') {
+    spinner.style.display = 'none';
+    msg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>' + d.message + '</span>';
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Retry';
+    if (pollTimer) clearInterval(pollTimer);
+  } else {
+    spinner.style.display = 'none';
+    msg.textContent = 'Ready — click Start Sync to import your Gmail contacts.';
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Start Sync';
+  }
+
+  if (d.stats) {
+    badges.innerHTML = `
+      <div class="d-flex gap-2 justify-content-center mt-2 flex-wrap">
+        <span class="badge bg-primary fs-6">${d.stats.total_contacts.toLocaleString()} contacts</span>
+        <span class="badge bg-success fs-6">${d.stats.total_interactions.toLocaleString()} emails indexed</span>
+      </div>`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', fetchStatus);
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ contact.name or contact.email }} — Gmail CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="/" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0">Contact Detail</h4>
+</div>
+
+<div class="row g-4">
+  <!-- Left panel -->
+  <div class="col-lg-4">
+    <!-- Profile card -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body text-center py-4">
+        <div class="avatar-lg mx-auto mb-3">{{ (contact.name or contact.email)[0].upper() }}</div>
+        <h5 class="mb-1">{{ contact.name or '(No name)' }}</h5>
+        <p class="text-muted mb-3">
+          <a href="mailto:{{ contact.email }}" class="text-decoration-none">{{ contact.email }}</a>
+        </p>
+
+        <div class="row g-0 text-center border rounded overflow-hidden mb-3">
+          <div class="col-4 border-end py-2">
+            <div class="fw-bold text-secondary fs-5">{{ contact.email_count }}</div>
+            <div class="small text-muted">Total</div>
+          </div>
+          <div class="col-4 border-end py-2">
+            <div class="fw-bold text-success fs-5">{{ contact.received_count }}</div>
+            <div class="small text-muted">Received</div>
+          </div>
+          <div class="col-4 py-2">
+            <div class="fw-bold text-primary fs-5">{{ contact.sent_count }}</div>
+            <div class="small text-muted">Sent</div>
+          </div>
+        </div>
+
+        <div class="text-start small">
+          <div class="mb-1">
+            <span class="text-muted">First contact:</span>
+            <strong>{{ (contact.first_seen or 'Unknown')[:10] }}</strong>
+          </div>
+          <div>
+            <span class="text-muted">Last contact:</span>
+            <strong>{{ (contact.last_seen or 'Unknown')[:10] }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-sticky me-2 text-warning"></i>Notes
+      </div>
+      <div class="card-body">
+        <form method="post" action="/contact/{{ contact.id }}/notes">
+          <textarea name="notes" class="form-control mb-2" rows="6"
+                    placeholder="Add notes about this contact…">{{ contact.notes or '' }}</textarea>
+          <button class="btn btn-sm btn-primary w-100">Save Notes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel: email history -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-clock-history me-2 text-primary"></i>
+        Email History
+        <span class="badge bg-secondary ms-2">{{ contact.interactions|length }}</span>
+      </div>
+      {% if contact.interactions %}
+        <div class="list-group list-group-flush">
+          {% for ix in contact.interactions %}
+          <div class="list-group-item px-4 py-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="flex-grow-1 text-truncate">
+                <span class="fw-semibold">{{ ix.subject or '(no subject)' }}</span>
+              </div>
+              <div class="text-end flex-shrink-0">
+                <span class="badge {% if ix.direction == 'sent' %}bg-primary{% else %}bg-success{% endif %}">
+                  {{ ix.direction }}
+                </span>
+                <div class="text-muted small mt-1">{{ (ix.date or '')[:10] }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card-body text-center py-5 text-muted">
+          <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
+          No email history found.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

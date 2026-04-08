@@ -1,0 +1,48 @@
+/* Avatar circles */
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-lg {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-weight: 700;
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Stat cards */
+.stat-card-blue  { background: linear-gradient(135deg, #4f8ef7, #2563eb); }
+.stat-card-green { background: linear-gradient(135deg, #43c98a, #16a34a); }
+.stat-card-purple{ background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+
+/* Table tweaks */
+.table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6c757d;
+}
+
+/* List group email history */
+.list-group-item:first-child { border-top: none; }
+.list-group-item:last-child  { border-bottom: none; }
+
+/* Navbar brand icon colour */
+.navbar-brand .text-primary { color: #4f8ef7 !important; }

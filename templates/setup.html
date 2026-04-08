@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Setup — Gmail CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-warning-subtle fw-semibold">
+        <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>Gmail API Setup Required
+      </div>
+      <div class="card-body p-4">
+        <p class="lead">Before connecting to Gmail you need to create a Google OAuth 2.0 credential file. Follow these steps:</p>
+
+        <div class="list-group list-group-flush mb-4">
+          <div class="list-group-item px-0">
+            <div class="fw-semibold mb-1"><span class="badge bg-primary me-2">1</span>Create a Google Cloud Project</div>
+            <div class="small text-muted">
+              Visit <strong>console.cloud.google.com</strong>, create a new project (or select an existing one).
+            </div>
+          </div>
+          <div class="list-group-item px-0">
+            <div class="fw-semibold mb-1"><span class="badge bg-primary me-2">2</span>Enable the Gmail API</div>
+            <div class="small text-muted">
+              Go to <em>APIs &amp; Services → Library</em>, search for <strong>Gmail API</strong>, and enable it.
+            </div>
+          </div>
+          <div class="list-group-item px-0">
+            <div class="fw-semibold mb-1"><span class="badge bg-primary me-2">3</span>Configure OAuth Consent Screen</div>
+            <div class="small text-muted">
+              Go to <em>APIs &amp; Services → OAuth consent screen</em>. Choose <strong>External</strong>, fill in
+              the required fields, and add your Gmail address as a <em>Test user</em>.
+            </div>
+          </div>
+          <div class="list-group-item px-0">
+            <div class="fw-semibold mb-1"><span class="badge bg-primary me-2">4</span>Create OAuth 2.0 Credentials</div>
+            <div class="small text-muted">
+              Go to <em>APIs &amp; Services → Credentials → Create Credentials → OAuth client ID</em>.<br>
+              Application type: <strong>Web application</strong>.<br>
+              Authorised redirect URI: <code>http://localhost:5000/auth/callback</code><br>
+              Download the JSON file.
+            </div>
+          </div>
+          <div class="list-group-item px-0">
+            <div class="fw-semibold mb-1"><span class="badge bg-primary me-2">5</span>Save credentials.json</div>
+            <div class="small text-muted">
+              Rename the downloaded file to <code>credentials.json</code> and place it in the
+              root of this project (next to <code>app.py</code>).
+            </div>
+          </div>
+          <div class="list-group-item px-0">
+            <div class="fw-semibold mb-1"><span class="badge bg-success me-2">6</span>Connect</div>
+            <div class="small text-muted">
+              Restart the app and <a href="/">return to the homepage</a> to connect your Gmail account.
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-info mb-0">
+          <i class="bi bi-shield-lock-fill me-2"></i>
+          <strong>Privacy:</strong> This app only reads email metadata (sender, recipients, date, subject).
+          Email body content is never accessed or stored. The OAuth scope used is
+          <code>gmail.readonly</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
